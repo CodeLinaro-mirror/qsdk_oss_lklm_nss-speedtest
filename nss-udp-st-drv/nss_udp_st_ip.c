@@ -203,7 +203,6 @@ struct neighbour *nss_udp_st_get_neigh_ipv6(uint32_t dst_addr[4])
 	 */
 	neigh = dst_neigh_lookup(dst, &daddr);
 	if (likely(neigh)) {
-		neigh_hold(neigh);
 		dst_release(dst);
 		return neigh;
 	}

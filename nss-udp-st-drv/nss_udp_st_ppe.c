@@ -1228,26 +1228,26 @@ static int nss_udp_st_ppe_create_flow_v6(struct nss_udp_st_rules *rule, nss_udp_
 		return -EINVAL;
 	}
 
-	/*
-	 * Detect PPPoE on WAN interface and fill the v6 PPPoE rule.
-	 */
-	ret = nss_udp_st_ppe_fill_pppoe_rule(wan_dev, &create->pppoe_rule,
-					     &create->vlan_rule,
-					     &create->valid_flags,
-					     PPE_DRV_V6_VALID_FLAG_PPPOE_RETURN,
-					     PPE_DRV_V6_VALID_FLAG_VLAN,
-					     dir, wan_iface_idx,
-					     &phy_iface_idx);
-	if (ret < 0) {
-		pr_err("UDP-ST: v6 PPPoE rule fill failed for WAN dev: %s\n", wan_dev->name);
-		kfree(create);
-		if (port_dev)
-			dev_put(port_dev);
-		dev_put(wan_dev);
-		return -EINVAL;
-	}
-
 	if (dir == NSS_UDP_ST_PPE_TX_DIR) {
+		/*
+		 * Detect PPPoE on WAN interface and fill the v6 PPPoE rule.
+		 */
+		ret = nss_udp_st_ppe_fill_pppoe_rule(wan_dev, &create->pppoe_rule,
+						     &create->vlan_rule,
+						     &create->valid_flags,
+						     PPE_DRV_V6_VALID_FLAG_PPPOE_RETURN,
+						     PPE_DRV_V6_VALID_FLAG_VLAN,
+						     dir, wan_iface_idx,
+						     &phy_iface_idx);
+		if (ret < 0) {
+			pr_err("UDP-ST: v6 PPPoE rule fill failed for WAN dev: %s\n", wan_dev->name);
+			kfree(create);
+			if (port_dev)
+				dev_put(port_dev);
+			dev_put(wan_dev);
+			return -EINVAL;
+		}
+
 		nss_udp_st_ppe_ipv6_addr_fill(rule->sip.ip.ipv6, create->tuple.flow_ip);
 		create->tuple.flow_ident = rule->sport;
 		nss_udp_st_ppe_ipv6_addr_fill(rule->dip.ip.ipv6, create->tuple.return_ip);
@@ -1296,6 +1296,25 @@ static int nss_udp_st_ppe_create_flow_v6(struct nss_udp_st_rules *rule, nss_udp_
 			create->valid_flags |= PPE_DRV_V6_VALID_FLAG_QOS;
 		}
 	} else {
+		/*
+		 * Detect PPPoE on WAN interface and fill the v6 PPPoE rule.
+		 */
+		ret = nss_udp_st_ppe_fill_pppoe_rule(wan_dev, &create->pppoe_rule,
+						     &create->vlan_rule,
+						     &create->valid_flags,
+						     PPE_DRV_V6_VALID_FLAG_PPPOE_FLOW,
+						     PPE_DRV_V6_VALID_FLAG_VLAN,
+						     dir, wan_iface_idx,
+						     &phy_iface_idx);
+		if (ret < 0) {
+			pr_err("UDP-ST: v6 PPPoE rule fill failed for WAN dev: %s\n", wan_dev->name);
+			kfree(create);
+			if (port_dev)
+				dev_put(port_dev);
+			dev_put(wan_dev);
+			return -EINVAL;
+		}
+
 		nss_udp_st_ppe_ipv6_addr_fill(rule->dip.ip.ipv6, create->tuple.flow_ip);
 		create->tuple.flow_ident = rule->dport;
 		nss_udp_st_ppe_ipv6_addr_fill(rule->sip.ip.ipv6, create->tuple.return_ip);
